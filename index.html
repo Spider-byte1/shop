@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MyShop - Home</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <script>
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      window.location.href = "auth.html";
+    }
+  </script>
+
+  <header>
+    <div class="logo">🛍 MyShop</div>
+    <input type="text" id="searchInput" placeholder="Search for products..." />
+<button onclick="performSearch()" id="searchIcon">🔍</button>
+
+
+    <nav>
+      <button onclick="navigate('home')">Home</button>
+      <button onclick="navigate('cart')">Cart (<span id="cartCount">0</span>)</button>
+      <button onclick="navigate('orders')">Orders</button>
+      <div class="profile">
+        <img id="profileImage" src="" alt="Profile" />
+        <span id="usernameDisplay"></span>
+        <button onclick="logout()">Logout</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="appSection">
+    <!-- Home Page -->
+    <section id="home" class="page">
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <img src="https://m.media-amazon.com/images/I/71QRxZvKnGL._SX3000_.jpg" alt="Hero Banner" />
+      </div>
+
+      <!-- Categories -->
+      <h2 class="section-heading">Shop by Category</h2>
+      <div class="category-grid">
+        <div class="category-card">Mobiles</div>
+        <div class="category-card">Electronics</div>
+        <div class="category-card">Fashion</div>
+        <div class="category-card">Home</div>
+        <div class="category-card">Books</div>
+        <div class="category-card">Toys</div>
+      </div>
+
+      <!-- Product Grid -->
+      <h2 class="section-heading">Featured Products</h2>
+      <div class="product-grid" id="productGrid"></div>
+
+
+      <!-- Deals Section -->
+      <h2 class="section-heading">Deals for You</h2>
+      <div class="product-row" id="dealsRow"></div>
+    </section>
+
+    <!-- Cart Page -->
+    <section id="cart" class="page hidden">
+      <h2>Your Cart</h2>
+      <div id="cartItems"></div>
+      <div id="cartTotal"></div>
+      <button onclick="checkout()">Place Order</button>
+    </section>
+
+    <!-- Orders Page -->
+    <section id="orders" class="page hidden">
+      <h2>Order History</h2>
+      <div id="orderList"></div>
+    </section>
+  </main>
+
+  <script>
+    const products = [
+      
+  { title: 'Backpack', price: 799, image: 'https://icon.in/cdn/shop/files/1_8cc399f2-f971-4660-bb24-5f7ab691c87e.jpg?v=1735287049' },
+  { title: 'Classic Shirt', price: 499, image: 'https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQlZK3ytxEUIBNNKvO0neOhX-JJErt75O-6b4MunulZ_UC7Y2u1cGZVt2U239Jedq3MxvGtfX-mufCbwkVwlfC2K_KxEHcSUVqTw7DFsymX31waFn00zy-H' },
+  { title: 'Smart Watch', price: 1599, image: 'https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQNXlTmw36R0pShcr_c2Db0TdXEg2iJYMop45fWmtDgeGeBxMeF89Jh0hSPxwOy6n4uH24M5SM0huD8XIpLk_uly_dyUswyBu3oMnuD1RxP1vgGP3kKOWsdMZ2Pj3DCHsN84w1Gj--Lcps&usqp=CAc' },
+  { title: 'Laptop Bag', price: 999, image: 'https://icon.in/cdn/shop/files/1_8cc399f2-f971-4660-bb24-5f7ab691c87e.jpg?v=1735287049' },
+  { title: 'Mens Jacket', price: 1899, image: 'https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRRd-ii_hcabKQyJa5x9qT6qM2Q7WxfoOHp9wFYBByJztA9D93EfN8F_u-s93DWewbtnNRMHcGRoVHmIsxlmQ6_6DRxXP7PRAoyEv7i_3-X' },
+  { title: 'Slim Fit Jeans', price: 1299, image: 'https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRpzP-9cIKEzRwshc-N6P-BSr4NIOWNKlXy2EfbHptpr4KQERyRtHcPCr5MQge3b3PevHGPYaGr6ty08n1zyFHNblcENndHDYgD_iyZw-VNz5nQTd11MANp8g&usqp=CAc' },
+  { title: 'Bluetooth Speaker', price: 1099, image: 'https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcShVR89m-KiXsSQOoW-eiGH2pIEx8P1fetKtkyVQI8DCvYKLGPIYimSWgMmtRYJFcoQCFrmE0nbkzfJmeES8RXQj-slQSGa31gjrGJcFTop0hz7xayv6xlYyzGpfkLsmQ11KxOk9g&usqp=CAc' },
+  { title: 'Power Bank', price: 699, image: 'https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTm43moFpx4eiVBM7O7-ABgxiujnt1pDZgZFo84Y6gRXtWyC2vWdbgSK75KQH-eoNIWzxUVsZx-mKlhkGS7KwzAqQiqEazyDZAOw2vkjExwhRc-dJBLWmPfbJCA7NiqxuK2EiQux0LFug&usqp=CAc' },
+  { title: 'Hair Dryer', price: 999, image: 'https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSSZPdVyaGpuTA9WFOEGqHJ_Wlv848gHt2ExQv0aUUifEOvElMoAdoQTbLEp5z5IVct41M5XVpjWXZprCHi4GKCVt-F5Z91pGoxECF3YcH8y-gVWOneCMjW8h1Vm6pqvhgsIIpBbYrf3A&usqp=CAc' },
+  { title: 'Office Chair', price: 4999, image: 'https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQoGah1Xq_e7BfrIUDECzOS00gcqFoKzkf4yWFA66zVzlNYPKh8MTcBeWUbzpcvAEx8FfC9sxDMlal601ORT41S64VGZkPLNjVCHaGvBa5YchVL2-leNsG9kg&usqp=CAc' },
+  { title: 'T-shirt Pack', price: 799, image: 'https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTiHLngAjDx-F4hx2joPdJvqN1JRcdO7BHIsYEMx3Yndjz0jxASXAa_E9nzl4IzDAG3E__fOlMFIiOt-JWg0ODFhyc4uMpxWr2luZa4O67dQUN65IZFejZAc3nLrjGhKPbVI0LLB30&usqp=CAc' },
+  { title: 'Ladies Handbag', price: 1299, image: 'https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSJjcMCeVzBPVo0a5g9r3nEEka9yocLsfBNKhQcKYnS5c_iglgZnuxMPz9JzBa_x3dXvygZHnE6QMNhFhyRZtHGJ08aVrBQsLAW-LKURPi6jAKcdYKHtjsMng' },
+  { title: 'Sneakers', price: 1499, image: 'https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRfE0g7GyLhWxxIxxjoKsjT7V3FhIGSn-I6YrqeCDF7HeTJghkp5MdiauOKNqHRDMsMKuTCJgt9wYtKc6jMVMLWZx6WrZ7MbB1sw0CsKOTa7B9JnS0JmJ0F' },
+  { title: 'Wall Clock', price: 499, image: 'https://m.media-amazon.com/images/I/71nTCaiJ-fL._SL1500_.jpg' },
+  { title: 'Face Wash', price: 199, image: 'https://m.media-amazon.com/images/I/71B6Dqa1kDL._SL1500_.jpg' },
+  { title: 'Mobile Stand', price: 299, image: 'https://m.media-amazon.com/images/I/61q9L8Xx9mL._SL1500_.jpg' },
+  { title: 'Curtains', price: 999, image: 'https://m.media-amazon.com/images/I/71A-JBQdR1L._SL1500_.jpg' },
+  { title: 'Table Lamp', price: 699, image: 'https://m.media-amazon.com/images/I/61KcDwEOLbL._SL1500_.jpg' },
+  { title: 'Notebook Set', price: 199, image: 'https://m.media-amazon.com/images/I/61H92Q4UvqL._SL1500_.jpg' },
+  { title: 'Gaming Mouse', price: 799, image: 'https://m.media-amazon.com/images/I/61jnTnT6GgL._SL1500_.jpg' }
+];
+
+
+    const deals = [
+      {
+        title: 'Wireless Mouse',
+        price: 499,
+        image: 'https://m.media-amazon.com/images/I/61LtuGzXeaL._SL1500_.jpg'
+      },
+      {
+        title: 'Noise Smartwatch',
+        price: 1999,
+        image: 'https://m.media-amazon.com/images/I/61mpMH5TzkL._SL1500_.jpg'
+      },
+      {
+        title: 'Bluetooth Earbuds',
+        price: 899,
+        image: 'https://m.media-amazon.com/images/I/61+Q6Rh3OQL._SL1500_.jpg'
+      },
+      {
+        title: 'LED Monitor',
+        price: 7499,
+        image: 'https://m.media-amazon.com/images/I/71kr3WAj1FL._SL1500_.jpg'
+      }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function logout() {
+      localStorage.removeItem('loggedIn');
+      window.location.href = "auth.html";
+    }
+
+    
+    function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById(page).classList.remove('hidden');
+
+  if (page === 'cart') renderCartItems();
+  if (page === 'orders') renderOrderHistory(); // ✅ add this
+}
+
+
+    function updateCartCount() {
+      let totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cartCount').innerText = totalItems;
+    }
+
+    function addToCart(product) {
+      const index = cart.findIndex(item => item.title === product.title);
+      if (index !== -1) {
+        cart[index].quantity += 1;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+      alert(`${product.title} added to cart!`);
+    }
+
+    function changeQuantity(index, delta) {
+      cart[index].quantity += delta;
+      if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+      }
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCartItems();
+      updateCartCount();
+    }
+
+    function renderCartItems() {
+      const container = document.getElementById('cartItems');
+      container.innerHTML = '';
+      let total = 0;
+
+      if (cart.length === 0) {
+        container.innerHTML = '<p>Your cart is empty.</p>';
+        document.getElementById('cartTotal').innerText = '';
+        return;
+      }
+
+      cart.forEach((item, i) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'cart-item';
+        itemDiv.innerHTML = `
+          <img src="${item.image}" />
+          <span>${item.title}</span>
+          <span>₹${item.price}</span>
+          <div>
+            <button onclick="changeQuantity(${i}, -1)">−</button>
+            <span>${item.quantity}</span>
+            <button onclick="changeQuantity(${i}, 1)">+</button>
+          </div>
+          <span>₹${item.price * item.quantity}</span>
+        `;
+        container.appendChild(itemDiv);
+        total += item.price * item.quantity;
+      });
+
+      document.getElementById('cartTotal').innerText = `Total: ₹${total.toFixed(2)}`;
+    }
+
+    function checkout() {
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  // Save to order history
+  const orders = JSON.parse(localStorage.getItem('orders')) || [];
+  orders.push({
+    items: [...cart],
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem('orders', JSON.stringify(orders));
+
+  alert("Order placed successfully!");
+  cart = [];
+  localStorage.removeItem('cart');
+  renderCartItems();
+  updateCartCount();
+}
+
+    
+
+    function renderDealsSection() {
+      const dealsRow = document.getElementById('dealsRow');
+      dealsRow.innerHTML = '';
+      deals.forEach(product => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <img src="${product.image}" alt="${product.title}" />
+          <h3>${product.title}</h3>
+          <p>₹${product.price}</p>
+          <button>Add to Cart</button>
+        `;
+        card.querySelector("button").onclick = () => addToCart(product);
+        dealsRow.appendChild(card);
+      });
+    }
+    function renderOrderHistory() {
+  const orderList = document.getElementById('orderList');
+  const orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+  orderList.innerHTML = '';
+
+  if (orders.length === 0) {
+    orderList.innerHTML = '<p>You have no past orders.</p>';
+    return;
+  }
+
+  orders.forEach((order, index) => {
+    const orderDiv = document.createElement('div');
+    orderDiv.className = 'order-block';
+    orderDiv.innerHTML = `<h3>Order ${index + 1} - ${order.date}</h3>`;
+    
+    order.items.forEach(item => {
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'cart-item';
+      itemDiv.innerHTML = `
+        <img src="${item.image}" />
+        <span>${item.title}</span>
+        <span>Qty: ${item.quantity}</span>
+        <span>Total: ₹${(item.price * item.quantity).toFixed(2)}</span>
+      `;
+      orderDiv.appendChild(itemDiv);
+    });
+
+    orderList.appendChild(orderDiv);
+  });
+}
+
+
+    window.onload = () => {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (user) {
+        document.getElementById('usernameDisplay').innerText = user.username || 'User';
+        document.getElementById('profileImage').src = user.profilePic || 'https://via.placeholder.com/32';
+      }
+      renderProducts();
+      renderDealsSection();
+      updateCartCount();
+      navigate('home');
+    };
+  </script>
+  <script>
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '';
+  products.forEach(product => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <img src="${product.image}" />
+      <h3>${product.title}</h3>
+      <p>₹${product.price}</p>
+      <button>Add to Cart</button>
+    `;
+    card.querySelector("button").onclick = () => addToCart(product);
+    grid.appendChild(card);
+  });
+}
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!-- auth.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login / Sign Up</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section id="authSection">
+    <div id="loginForm" class="auth-form">
+      <h2>Login</h2>
+      <input type="text" id="loginUsername" placeholder="Username" />
+      <input type="password" id="loginPassword" placeholder="Password" />
+      <button onclick="login()">Login</button>
+      <p>Don't have an account? <a href="#" onclick="toggleAuth('signup')">Sign Up</a></p>
+    </div>
+
+    <div id="signupForm" class="auth-form hidden">
+      <h2>Sign Up</h2>
+      <input type="text" id="signupUsername" placeholder="Username" />
+      <input type="password" id="signupPassword" placeholder="Password" />
+      <label>Profile Image: <input type="file" id="profilePicInput" accept="image/*" /></label>
+      <button onclick="signup()">Sign Up</button>
+      <p>Already have an account? <a href="#" onclick="toggleAuth('login')">Login</a></p>
+    </div>
+  </section>
+
+  <script>
+    function toggleAuth(mode) {
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('signupForm').classList.toggle('hidden', mode !== 'signup');
+    }
+
+    function signup() {
+      const username = document.getElementById('signupUsername').value;
+      const password = document.getElementById('signupPassword').value;
+      const profilePicInput = document.getElementById('profilePicInput').files[0];
+
+      if (!username || !password) {
+        alert("Username and password are required.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const profilePicData = e.target.result;
+        localStorage.setItem('user', JSON.stringify({ username, password, profilePic: profilePicData }));
+        alert("Signup successful!");
+        toggleAuth('login');
+      };
+
+      if (profilePicInput) {
+        reader.readAsDataURL(profilePicInput);
+      } else {
+        localStorage.setItem('user', JSON.stringify({ username, password, profilePic: '' }));
+        alert("Signup successful!");
+        toggleAuth('login');
+      }
+    }
+
+    function login() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const userData = JSON.parse(localStorage.getItem('user'));
+
+      if (!userData) {
+        alert("No account found.");
+        return;
+      }
+
+      if (userData.username === username && userData.password === password) {
+        localStorage.setItem('loggedIn', 'true');
+        window.location.href = "index.html";
+      } else {
+        alert("Invalid credentials.");
+      }
+    }
+
+    window.onload = () => toggleAuth('login');
+  </script>
+</body>
+</html>
